@@ -1,0 +1,6 @@
+{
+  "name": "Fruvia — Pure Fruit Energy",
+  "description": "Full-viewport smoothie flavour slider hero for Fruvia featuring Berry, Kiwi, Banana and Strawberry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

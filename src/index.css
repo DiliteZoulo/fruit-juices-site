@@ -1,0 +1,511 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/poppins-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/poppins-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/poppins-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/baloo2-800.woff2") format("woff2");
+}
+
+:root {
+  --u: min(calc(100vw / 1440), calc(100vh / 900));
+  --fy: 0px;
+  --n: clamp(0.5px, min(100vw / 1440, 100vh / 900), 1.3px);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #c2b0dc;
+  color: #ffffff;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: pan-y;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+/* Stage and stacked slide sections */
+.fruvia-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.fruvia-slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.fruvia-slide.is-active {
+  visibility: visible;
+  z-index: 2;
+}
+
+.fruvia-slide.is-under {
+  visibility: visible;
+  z-index: 1;
+}
+
+.fruvia-frame {
+  position: absolute;
+  width: calc(1440 * var(--u));
+  height: calc(900 * var(--u));
+  left: calc(50% - 720 * var(--u));
+  top: calc(50% - 450 * var(--u) + var(--fy));
+}
+
+.fruvia-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.fruvia-layer-corner .fruvia-piece-outer {
+  filter: blur(calc(9 * var(--u)));
+}
+
+/* Giant flavour word */
+.fruvia-word {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--word-top, 181) * var(--u));
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--word-size, 445) * var(--u));
+  letter-spacing: var(--word-track, 0.005em);
+  line-height: 1;
+  white-space: nowrap;
+  color: #ffffff;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* Soft floor shadow ellipses */
+.fruvia-shadow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(60, 40, 80, 0.22), transparent);
+  filter: blur(calc(4 * var(--u)));
+  pointer-events: none;
+}
+
+/* Sprite cropped bottle & fruit pieces */
+.fruvia-bottle {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.fruvia-piece-outer {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fruvia-piece-outer.is-mirrored {
+  transform: scaleX(-1);
+}
+
+.fruvia-piece-inner {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  transform: rotate(var(--rot, 0deg));
+  animation-name: fruvia-bob;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
+.fruvia-slide:not(.is-active):not(.is-under) .fruvia-piece-inner {
+  animation-play-state: paused;
+}
+
+@keyframes fruvia-bob {
+  from {
+    transform: translateY(calc(-7 * var(--u))) rotate(var(--rot-a, -3deg));
+  }
+  to {
+    transform: translateY(calc(7 * var(--u))) rotate(var(--rot-b, 3deg));
+  }
+}
+
+/* Fixed UI overlay */
+.fruvia-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  color: #ffffff;
+}
+
+:where(.fruvia-ui a, .fruvia-ui button) {
+  pointer-events: auto;
+  background: none;
+  border: none;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fruvia-ui a,
+.fruvia-ui button {
+  pointer-events: auto;
+}
+
+.fruvia-ui a:focus-visible,
+.fruvia-ui button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.fruvia-text-shadow {
+  text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+}
+
+/* Opening sequence initial hidden state (applied only before animation finishes) */
+.fruvia-ui-reveal {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.fruvia-ui-reveal.is-pre-reveal {
+  opacity: 0;
+  translate: 0 14px;
+}
+
+/* Header */
+.fruvia-header {
+  position: fixed;
+  left: calc(50 * var(--n));
+  right: calc(50 * var(--n));
+  top: calc(26 * var(--n));
+  height: calc(50 * var(--n));
+  display: flex;
+  align-items: center;
+}
+
+.fruvia-logo {
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: calc(51 * var(--n));
+  letter-spacing: -0.02em;
+  line-height: 1;
+  display: inline-block;
+  flex-shrink: 0;
+  text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+}
+
+.fruvia-tabs {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(88 * var(--n));
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: calc(21 * var(--n));
+  line-height: 1.2;
+}
+
+.fruvia-tab {
+  position: relative;
+  padding: calc(6 * var(--n)) 0;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+}
+
+.fruvia-tab-underline {
+  position: absolute;
+  left: 0;
+  bottom: calc(-2 * var(--n));
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+  transform-origin: left center;
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+.fruvia-tab-underline.is-animated {
+  transition:
+    transform 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+    width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.fruvia-account {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: calc(22 * var(--n));
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: calc(21 * var(--n));
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+}
+
+.fruvia-account-sep {
+  opacity: 0.9;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Bottom controls */
+.fruvia-order {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(36 * var(--n));
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(21 * var(--n));
+  letter-spacing: 0.2em;
+  line-height: 1.48;
+  padding: calc(10 * var(--n)) calc(16 * var(--n));
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(90, 70, 40, 0.18);
+}
+
+.fruvia-arrow {
+  position: fixed;
+  bottom: calc(30 * var(--n));
+  width: calc(52 * var(--n));
+  height: calc(52 * var(--n));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1px 6px rgba(90, 70, 40, 0.18));
+  transition: opacity 0.2s ease;
+}
+
+.fruvia-arrow:hover {
+  opacity: 0.85;
+}
+
+.fruvia-arrow-prev {
+  left: calc(36 * var(--n));
+}
+
+.fruvia-arrow-next {
+  right: calc(36 * var(--n));
+}
+
+.fruvia-arrow svg {
+  width: calc(28 * var(--n));
+  height: calc(28 * var(--n));
+  display: block;
+}
+
+/* Tablet and mobile layout (<= 820px wide or portrait) */
+@media (max-width: 820px), (orientation: portrait) {
+  :root {
+    --n: 1px;
+  }
+
+  .fruvia-header {
+    left: 20px;
+    right: 20px;
+    top: 16px;
+    height: 40px;
+  }
+
+  .fruvia-logo {
+    font-size: 34px;
+  }
+
+  .fruvia-account {
+    font-size: 15px;
+    gap: 10px;
+  }
+
+  .fruvia-tabs {
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 22px;
+    font-size: 15px;
+  }
+
+  .fruvia-tab {
+    padding: 6px 0 !important;
+  }
+
+  .fruvia-order {
+    font-size: 15px;
+    bottom: 22px;
+    padding: 10px 14px !important;
+  }
+
+  .fruvia-arrow {
+    width: 48px;
+    height: 48px;
+    bottom: 12px;
+  }
+
+  .fruvia-arrow-prev {
+    left: 8px;
+  }
+
+  .fruvia-arrow-next {
+    right: 8px;
+  }
+
+  .fruvia-arrow svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Slide-over drawers (Panier / Magasin) */
+.fruvia-drawer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.fruvia-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 35, 53, 0.36);
+  backdrop-filter: blur(2px);
+  animation: fruvia-backdrop-in 0.24s ease forwards;
+}
+
+.fruvia-drawer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  background: #ffffff;
+  color: #2b2335;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 36px rgba(43, 35, 53, 0.16);
+  animation: fruvia-drawer-in 0.32s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes fruvia-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fruvia-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* French add-to-cart toast */
+.fruvia-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  z-index: 50;
+  background: #2b2335;
+  color: #ffffff;
+  font-family: "Poppins", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 10px 26px rgba(43, 35, 53, 0.24);
+  pointer-events: none;
+  animation: fruvia-toast-in 0.25s ease forwards;
+}
+
+@keyframes fruvia-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 820px), (orientation: portrait) {
+  .fruvia-drawer {
+    max-width: 100%;
+  }
+
+  .fruvia-toast {
+    top: 76px;
+    bottom: auto;
+  }
+}
+
+/* Reduced motion for drawers & toast */
+@media (prefers-reduced-motion: reduce) {
+  .fruvia-drawer-backdrop,
+  .fruvia-drawer,
+  .fruvia-toast {
+    animation: none !important;
+  }
+}
